@@ -1,0 +1,14 @@
+.env
+
+__pycache__/
+*.pyc
+
+uploads/
+outputs/
+processed_pages/
+
+venv/
+env/
+
+.DS_Store
+Thumbs.db

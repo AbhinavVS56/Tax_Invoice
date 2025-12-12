@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Invoice Extractor</title>
+
+  <style>
+    :root {
+      --green-dark: #0b2e0b;
+      --green-mid: #174d17;
+      --green-light: #e3f3e3;
+      --green-lighter: #f3faf3;
+      --text-dark: #0b2e0b;
+      --text-muted: #466446;
+      --radius: 14px;
+      --shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    body {
+      margin: 0;
+      background: var(--green-lighter);
+      font-family: Inter, system-ui, Arial;
+      color: var(--text-dark);
+      height: 100vh;
+      display: flex;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      padding: 28px;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+    }
+
+    .card {
+      background: #fff;
+      padding: 28px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .main-title {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 150px;
+      resize: none;
+      padding: 14px;
+      margin-top: 6px;
+      margin-bottom: 22px;
+      border-radius: 12px;
+      border: 1px solid #cddfcc;
+      background: var(--green-light);
+      font-family: monospace;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    .btn-run {
+      background: var(--green-dark);
+      color: #fff;
+      padding: 14px 32px;
+      font-size: 17px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-run:hover {
+      background: var(--green-mid);
+      transform: scale(1.04);
+    }
+
+    .upload-box {
+      margin-bottom: 20px;
+      padding: 16px;
+      background: var(--green-light);
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .upload-box label {
+      font-weight: 700;
+    }
+
+    pre.json-box {
+      background: var(--green-light);
+      color: var(--green-dark);
+      padding: 18px;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-family: Consolas, monospace;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .download-btn {
+      padding: 10px 16px;
+      background: var(--green-dark);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 10px;
+      transition: 0.2s;
+    }
+    .download-btn:hover {
+      background: var(--green-mid);
+      transform: scale(1.04);
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- UNIFIED FORM WRAPS BOTH PANELS -->
+  <form method="POST" enctype="multipart/form-data" style="display: contents;">
+
+    <!-- LEFT PANEL — PROMPT -->
+    <div class="card">
+      <div class="main-title">Enter Prompt</div>
+
+      <label>Prompt</label>
+      <textarea name="prompt">{{ prompt }}</textarea>
+
+      <button type="submit" class="btn-run">Run</button>
+    </div>
+
+    <!-- RIGHT PANEL — UPLOAD + OUTPUT -->
+    <div class="card">
+
+      <!-- Upload box -->
+      <div class="upload-box">
+        <label>Attach Invoice File</label>
+        <input type="file" name="file" accept=".pdf,image/*">
+      </div>
+
+      <div class="main-title">Output</div>
+
+      <label>Prompt</label>
+      <pre class="json-box">{{ prompt or "—" }}</pre>
+
+      <label>Output (JSON)</label>
+      {% if output %}
+        <pre class="json-box">{{ output | tojson(indent=2) }}</pre>
+      {% else %}
+        <pre class="json-box" style="background:#f1f1f1; color:#666;">
+No output yet — upload an invoice and run a prompt.
+        </pre>
+      {% endif %}
+
+      {% if download %}
+        <a href="{{ url_for('download', file=download) }}" class="download-btn">
+          Download JSON
+        </a>
+      {% endif %}
+
+    </div>
+
+  </form>
+
+</div>
+
+</body>
+</html>
